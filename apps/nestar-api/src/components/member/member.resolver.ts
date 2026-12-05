@@ -21,12 +21,12 @@ export class MemberResolver {
 		}
 	}
 
-	@Mutation(() => String)
+	@Mutation(() => Member)
 	@UsePipes(ValidationPipe)
 	public async login(@Args('input') input: LoginInput): Promise<Member> {
 		try {
 			console.log('Mutation: login');
-			return await this.memberService.login();
+			return await this.memberService.login(input);
 		} catch (err) {
 			console.error('Error, login:', err);
 			throw new InternalServerErrorException(err);
