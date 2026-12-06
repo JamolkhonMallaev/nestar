@@ -19,7 +19,7 @@ export class MemberService {
 			return result;
 		} catch (err) {
 			console.error('Error, Service.Model:', err);
-			throw new BadRequestException(err);
+			throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
 		}
 	}
 
