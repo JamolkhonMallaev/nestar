@@ -31,4 +31,16 @@ export class MemberResolver {
 		console.log('Query: getMember');
 		return await this.memberService.getMember();
 	}
+
+	// ADMIN
+	@Mutation(() => String)
+	public async getAllMembersByAdmin(): Promise<string> {
+		return await this.memberService.getAllMembersByAdmin();
+	}
+
+	@Mutation(() => String)
+	public async updateMemberByAdmin(): Promise<string> {
+		console.log('Mutation: updateMemberByAdmin');
+		return await this.memberService.updateMemberByAdmin();
+	}
 }
