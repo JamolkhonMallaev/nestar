@@ -16,6 +16,7 @@ import { ViewModule } from '../view/view.module';
 		]),
 		AuthModule,
 		ViewModule,
+		PropertyModule,
 	],
 	providers: [PropertyResolver, PropertyService],
 })
