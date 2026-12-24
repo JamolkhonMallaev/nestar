@@ -154,8 +154,8 @@ export class PropertyService {
 		if (typeList) match.propertyType = { $in: typeList };
 
 		if (pricesRange) match.propertyPrice = { $gte: pricesRange.start, $lte: pricesRange.end };
-		if (periodsRange) match.propertyPrice = { $gte: periodsRange.start, $lte: periodsRange.end };
-		if (squaresRange) match.propertyPrice = { $gte: squaresRange.start, $lte: squaresRange.end };
+		if (periodsRange) match.createdAt = { $gte: periodsRange.start, $lte: periodsRange.end };
+		if (squaresRange) match.propertySquare = { $gte: squaresRange.start, $lte: squaresRange.end };
 
 		if (text) match.propertyTitle = { $regex: new RegExp(text, 'i') };
 		if (options) {

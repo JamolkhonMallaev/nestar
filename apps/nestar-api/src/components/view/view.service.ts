@@ -29,35 +29,40 @@ export class ViewService {
 
 	public async getVisitedProperties(memberId: ObjectId, input: OrdinaryInquiry): Promise<Properties> {
 		const { page, limit } = input;
+		// Only include property views belonging to this member.
 		const match: T = { viewGroup: ViewGroup.PROPERTY, memberId: memberId };
 
 		const data: T = await this.viewModel
 			.aggregate([
 				{ $match: match },
+				// Show the most recently updated views first.
 				{ $sort: { updatedAt: -1 } },
 				{
 					$lookup: {
 						from: 'properties',
 						localField: 'viewRefId',
 						foreignField: '_id',
-						as: 'visitedProperty',
+						as: 'visitedProperty', // Attach the property referenced by each view.
 					},
 				},
-				{ $unwind: '$visitedProperty' },
+				{ $unwind: '$visitedProperty' }, // Flatten lookup results; missing properties are dropped.
 				{
 					$facet: {
 						list: [
+							// Paginate the properties returned in the list.
 							{ $skip: (page - 1) * limit },
 							{ $limit: limit },
-							lookupVisit,
+							lookupVisit, // Add visit-related data to each property.
 							{ $unwind: '$visitedProperty.memberData' },
 						],
+						// Count matched views independently of list pagination.
 						metaCounter: [{ $count: 'total' }],
 					},
 				},
 			])
 			.exec();
 
+		// Use the facet count and unwrap each row to its property document.
 		const result: Properties = { list: [], metaCounter: data[0].metaCounter }; // @ts-ignore
 		result.list = data[0].list.map((ele) => ele.visitedProperty);
 

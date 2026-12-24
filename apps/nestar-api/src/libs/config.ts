@@ -43,7 +43,7 @@ export const lookupAuthMemberLiked = (memberId: T, targetRefId: string = '$_id')
 				{
 					$match: {
 						$expr: {
-							$and: [{ $eq: ['$likeRefId', '$$localRefId'] }, { $eq: ['$memberId', '$$localMemberId'] }],
+							$and: [{ $eq: ['$likeRefId', '$$localLikeRefId'] }, { $eq: ['$memberId', '$$localMemberId'] }],
 						},
 					},
 				},
@@ -114,7 +114,7 @@ export const lookupFollowingData = {
 		from: 'members',
 		localField: 'followingId',
 		foreignField: '_id',
-		as: 'FollowingData',
+		as: 'followingData',
 	},
 };
 
@@ -123,7 +123,7 @@ export const lookupFollowerData = {
 		from: 'members',
 		localField: 'followerId',
 		foreignField: '_id',
-		as: 'FollowerData',
+		as: 'followerData',
 	},
 };
 
