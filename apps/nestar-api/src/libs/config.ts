@@ -68,32 +68,34 @@ interface LookupAuthMemberFollowed {
 
 export const lookupAuthMemberFollowed = (input: LookupAuthMemberFollowed) => {
 	const { followerId, followingId } = input;
+
 	return {
 		$lookup: {
-			from: 'follows',
+			from: 'follows', // Find follow records in the follows collection.
 			let: {
-				localFollowerId: followerId,
-				localFollowingId: followingId,
-				localMyFavorite: true,
+				localFollowerId: followerId, // Make the requested follower ID available inside the lookup pipeline.
+				localFollowingId: followingId, // Make the requested followed-member ID available inside the lookup pipeline.
+				localMyFavorite: true, // Add a constant marker to each matching result.
 			},
 			pipeline: [
 				{
 					$match: {
 						$expr: {
+							// Keep records where this follower follows this member.
 							$and: [{ $eq: ['$followerId', '$$localFollowerId'] }, { $eq: ['$followingId', '$$localFollowingId'] }],
 						},
 					},
 				},
 				{
 					$project: {
-						_id: 0,
+						_id: 0, // Omit MongoDB's internal document ID from the lookup result.
 						followerId: 1,
 						followingId: 1,
-						myFollowing: '$$localMyFavorite',
+						myFollowing: '$$localMyFavorite', // Mark the matching relationship as the current member's follow.
 					},
 				},
 			],
-			as: 'meFollowed',
+			as: 'meFollowed', // Store matches in an array; it is empty when no follow record matches.
 		},
 	};
 };
@@ -122,5 +124,14 @@ export const lookupFollowerData = {
 		localField: 'followerId',
 		foreignField: '_id',
 		as: 'FollowerData',
+	},
+};
+
+export const lookupFavorite = {
+	$lookup: {
+		from: 'members',
+		localField: 'favoriteProperty.memberId',
+		foreignField: '_id',
+		as: 'favoriteProperty.memberData',
 	},
 };
